@@ -1,0 +1,26 @@
+
+name: Prepare RecSandbox APK Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Extract project folders
+        run: |
+          unzip -o scenes.zip
+          unzip -o scripts.zip
+          unzip -o server.zip
+
+      - name: Check project
+        run: |
+          test -f project.godot
+          test -d scenes
+          test -d scripts
+          test -d server
+          echo "RecSandbox project files are ready."
