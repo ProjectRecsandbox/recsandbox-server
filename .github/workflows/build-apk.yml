@@ -25,24 +25,24 @@ jobs:
           java-version: '17'
 
       - name: Install Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android packages
         run: |
-          sdkmanager "platform-tools" \
+          sdkmanager \
+            "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Install Quest OpenXR plugin
+      - name: Check project
         run: |
-          curl -L -o vendors.zip \
-            https://github.com/GodotVR/godot_openxr_vendors/releases/download/3.1.2-stable/godotopenxrvendorsaddon.zip
-          unzip -o vendors.zip -d vendors
-          mkdir -p addons
-          cp -r vendors/asset/addons/godotopenxrvendors addons/
-
-      - name: Build setup check
-        run: |
-          echo "Android SDK installed"
-          echo "Quest OpenXR plugin installed"
-          echo "Project files extracted"
+          test -f project.godot
+          test -d scenes
+          test -d scripts
+          test -d server
+          echo "RecSandbox project files are ready."
