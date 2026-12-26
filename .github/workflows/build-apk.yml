@@ -1,0 +1,48 @@
+
+name: Build RecSandbox Quest APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o scenes.zip
+          unzip -o scripts.zip
+          unzip -o server.zip
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          sdkmanager "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+      - name: Install Quest OpenXR plugin
+        run: |
+          curl -L -o vendors.zip \
+            https://github.com/GodotVR/godot_openxr_vendors/releases/download/3.1.2-stable/godotopenxrvendorsaddon.zip
+          unzip -o vendors.zip -d vendors
+          mkdir -p addons
+          cp -r vendors/asset/addons/godotopenxrvendors addons/
+
+      - name: Build setup check
+        run: |
+          echo "Android SDK installed"
+          echo "Quest OpenXR plugin installed"
+          echo "Project files extracted"
